@@ -131,3 +131,7 @@ Windows Terminal picks a contrasting text color for the tab, but text on light c
 
 - https://github.com/MicrosoftDocs/Console-Docs/issues/267 — `OSC 4` indices 263/264 for the tab colors
 - https://github.com/microsoft/terminal/discussions/16490 — setting the tab color from inside the tab; `--tabColor` precedence
+
+## License
+
+[MIT No Attribution](LICENSE): use, copy and modify freely, no attribution required, no warranty.
