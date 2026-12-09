@@ -134,4 +134,4 @@ Windows Terminal picks a contrasting text color for the tab, but text on light c
 
 ## License
 
-[MIT No Attribution](LICENSE): use, copy and modify freely, no attribution required, no warranty.
+[The Unlicense](LICENSE): public domain, no conditions, no warranty.
