@@ -15,6 +15,8 @@ printf '\e]4;264;rgb:ff/8c/00\e\\'   # tab turns orange
 printf '\e]104;264\e\\'              # tab color back to default (xterm OSC 104; not confirmed for Windows Terminal)
 ```
 
+Keep `~/.bashrc` UTF-8 with LF line endings. Appending to it from Windows PowerShell 5.1 (`echo ... >> ~/.bashrc`) writes UTF-16, and bash then ignores the whole file; the instructions below check for this and convert the file.
+
 A tab color set with `wt --tabColor`, the profile's `tabColor` setting or the "Change tab color" menu takes precedence over the escape sequence, so leave those unset for the WSL profile.
 
 ---
@@ -26,6 +28,7 @@ You are installing the tab-color hook below for the user you are working with. W
 ### 1. Check the environment
 
 - The shell is bash inside WSL, and `~/.bashrc` exists.
+- `~/.bashrc` is UTF-8 (or ASCII) with LF line endings: `file ~/.bashrc` must not report `UTF-16`, `with BOM` or `CRLF`. Bash reads a UTF-16 file as garbage, fails on the first line (`$'\377\376export': command not found`) and skips everything in it. Windows PowerShell 5.1 writes UTF-16 on `echo ... >> ~/.bashrc` or `Out-File`, which is the usual cause. If the file is wrong, show the user the `file` output and, once they agree, back it up and convert it in place: `cp ~/.bashrc ~/.bashrc.bak-encoding && iconv -f UTF-16 -t UTF-8 ~/.bashrc.bak-encoding | sed 's/\r$//' > ~/.bashrc` (for a UTF-8 file with only a BOM or CRLF: `sed -i '1s/^\xEF\xBB\xBF//; s/\r$//' ~/.bashrc`).
 - `WT_SESSION` is set, meaning the user runs Windows Terminal. If it is empty, tell the user the hook only has an effect in Windows Terminal and ask whether to continue.
 - Look in `~/.bashrc` for a block between the markers `# >>> wt-tab-color >>>` and `# <<< wt-tab-color <<<`, or for a `__tab_color` function without markers. If either exists, this run is an update: show the user the current directory-to-color mapping and ask what to add, change or remove. An unmarked block is replaced by a marked one in step 4.
 
@@ -72,7 +75,7 @@ The `PROMPT_COMMAND` line prepends the hook and keeps whatever the user's `PROMP
 ### 4. Install
 
 1. Back up: `cp ~/.bashrc ~/.bashrc.bak-tabcolor`.
-2. New install: append the block to the end of `~/.bashrc`. Update: replace the existing block (markers included, or the unmarked `__tab_color` function and its `PROMPT_COMMAND` line), so the file holds exactly one block.
+2. Edit the file from bash only (WSL, or Git Bash on the Windows side), never with PowerShell redirection, so it stays UTF-8 with LF line endings. New install: append the block to the end of `~/.bashrc`. Update: replace the existing block (markers included, or the unmarked `__tab_color` function and its `PROMPT_COMMAND` line), so the file holds exactly one block.
 3. Run `bash -n ~/.bashrc`. If it fails, restore the backup and report the error.
 
 ### 5. Verify
